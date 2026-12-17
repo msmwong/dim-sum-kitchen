@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#b62939">
+<title>Dim Sum Kitchen · 點心小廚房</title>
+<meta name="description" content="Listen to a Cantonese order, count the dim sum, and fill your tray.">
+<link rel="stylesheet" href="./kitchen.css?v=2">
+<script src="./kitchen.js?v=2" defer></script>
+</head>
+<body>
+<main class="shell">
+<header class="mast">
+  <div class="awn" aria-hidden="true"></div>
+  <div class="mast-copy"><p class="stamp">春風茶樓 <span aria-hidden="true">・</span> THE DIM SUM CLUB</p>
+  <h1>Dim Sum <span>Kitchen</span></h1>
+  <p class="zh" lang="yue-HK">點心小廚房</p>
+  <p class="tagline">Listen to the order. Set the table. Ring the bell!</p></div>
+  <svg class="mascot" viewBox="0 0 250 183" aria-hidden="true">
+  <ellipse cx="126" cy="163" rx="98" ry="13" fill="#70152c" opacity=".45"/>
+  <path class="steam a" d="M97 62c-21-23 22-24 2-48" fill="none" stroke="#ffd9aa" stroke-width="6" stroke-linecap="round"/>
+  <path class="steam b" d="M149 61c-21-18 22-27 5-47" fill="none" stroke="#ffd9aa" stroke-width="6" stroke-linecap="round"/>
+  <path d="M34 112h182l-9 37q-6 20-82 20t-82-20z" fill="#da8d41" stroke="#6a311d" stroke-width="4"/>
+  <path d="M42 142q83 27 166 0m-164 12q81 22 163 0" fill="none" stroke="#9c4e2f" stroke-width="3"/>
+  <ellipse cx="125" cy="113" rx="92" ry="40" fill="#f8c575" stroke="#6a311d" stroke-width="4"/>
+  <ellipse cx="125" cy="112" rx="79" ry="29" fill="#d98b48"/>
+  <path d="M55 110q12-12 25-5l22 17q-21 13-44 2zM151 121l26-22q22 0 25 16l-20 13z" fill="#488364"/>
+  <path d="M72 114c1-17 32-59 52-59s49 36 54 53c7 22-22 30-52 30s-56-8-54-24z" fill="#fff1ce" stroke="#87452c" stroke-width="4"/>
+  <path d="M95 98q19-26 31-33m-12 30 14-30m6 29-5-29m24 34-20-34" fill="none" stroke="#e7a574" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="111" cy="111" r="3.7" fill="#412225"/><circle cx="142" cy="111" r="3.7" fill="#412225"/>
+  <path d="M123 117q4 7 9 0" fill="none" stroke="#412225" stroke-width="2.6" stroke-linecap="round"/>
+  <ellipse cx="99" cy="118" rx="7" ry="3.5" fill="#f08983"/><ellipse cx="152" cy="118" rx="7" ry="3.5" fill="#f08983"/>
+  </svg>
+</header>
+<div class="controls">
+  <label for="level">Order size <span lang="yue-HK">難度</span></label>
+  <select id="level"><option value="easy">Small · 1–2 kinds</option><option value="medium">Medium · 2 kinds</option><option value="hard">Big · 3 kinds</option></select>
+  <button id="sound" type="button" class="btn pale" aria-pressed="true">Sound on</button>
+  <output id="score" class="score">0 / 5 served</output>
+</div>
+<div class="counter">
+  <section class="ticket" aria-labelledby="order-title">
+    <div class="ticket-head"><p class="kicker">ORDER TICKET / <span lang="yue-HK">落單紙</span></p><h2 id="order-title">Order <span id="order-number">01</span></h2></div>
+    <div id="order-text" lang="yue-HK" class="order-text"></div>
+    <p id="order-hint" hidden>Listen carefully, or show the ticket for a hint.</p>
+    <div class="ticket-actions">
+      <button id="listen" class="btn red" type="button">🔊 Hear order</button>
+      <button id="show" class="btn subtle" type="button" aria-expanded="true" aria-controls="order-text">Hide ticket</button>
+      <button id="backup" class="btn subtle" type="button" hidden>Use backup audio</button>
+    </div>
+    <p id="voice-note" class="voice-note"></p>
+  </section>
+  <section class="shelf" aria-labelledby="menu-title">
+    <div class="shelfhead"><div><p class="kicker" lang="yue-HK">今日點心</p><h2 id="menu-title">Dim sum counter</h2></div><p>Tap or drag dishes onto the table.</p></div>
+    <div id="menu" class="menu"></div>
+  </section>
+</div>
+<section class="tray-zone" id="drop" aria-labelledby="tray-title">
+  <div class="tray-heading"><div><p class="kicker" lang="yue-HK">上菜啦</p><h2 id="tray-title">Your table</h2></div><span id="tray-count">0 dishes</span></div>
+  <div class="table-scene">
+    <div class="tabletop">
+      <div id="tray" class="tray"></div>
+      <svg class="tea-setting" viewBox="0 0 135 76" aria-hidden="true">
+        <ellipse cx="53" cy="61" rx="42" ry="11" fill="#78372b" opacity=".22"/>
+        <ellipse cx="52" cy="54" rx="39" ry="14" fill="#fff6df" stroke="#854b3d" stroke-width="2.4"/>
+        <ellipse cx="52" cy="54" rx="28" ry="8.8" fill="#f4d8aa" stroke="#d99e6f" stroke-width="1.6"/>
+        <path d="M73 35c20-6 22 13-1 14" fill="none" stroke="#83493d" stroke-width="8" stroke-linecap="round"/>
+        <path d="M73 35c20-6 22 13-1 14" fill="none" stroke="#fff6df" stroke-width="4" stroke-linecap="round"/>
+        <path d="M29 31h46l-5 21q-3 8-18 8t-18-8z" fill="#fff5e2" stroke="#854b3d" stroke-width="2.4"/>
+        <ellipse cx="52" cy="31" rx="23" ry="8" fill="#ffedc5" stroke="#854b3d" stroke-width="2.4"/>
+        <ellipse cx="52" cy="32" rx="17" ry="4.7" fill="#ac652e"/>
+        <path d="M40 42l6 5m2-5 5 6m3-6 5 4" fill="none" stroke="#277368" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M98 62l17-43m-7 47 19-42" fill="none" stroke="#703b2d" stroke-width="5" stroke-linecap="round"/>
+        <path d="M97 63l7-17m3 20 8-18" fill="none" stroke="#efbd72" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="table-apron" aria-hidden="true"></div>
+    <div class="table-legs" aria-hidden="true"><i></i><i></i></div>
+  </div>
+  <div class="tray-actions">
+    <div><p id="feedback" role="status" aria-live="polite">What would you like to serve?</p><p id="hint" class="hint">Tap a dish on the table to remove one.</p></div>
+    <div class="buttons">
+      <button id="clear" class="btn pale" type="button" disabled>Clear table</button>
+      <button id="serve" class="btn yellow" type="button" disabled>🔔 Serve order</button>
+      <button id="next" class="btn yellow" type="button" hidden>Next order</button>
+    </div>
+  </div>
+</section>
+<p class="foot">No timer. Listen again whenever you like. <span lang="yue-HK">慢慢嚟，唔使急。</span></p>
+</main></body></html>
