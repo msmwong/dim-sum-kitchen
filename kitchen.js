@@ -77,8 +77,7 @@ function run(){
  function render(){
   $("score").textContent=served+" / 5 served";$("tray-count").textContent=sum()+(sum()===1?" dish":" dishes");
   $("serve").disabled=!sum()||locked;$("clear").disabled=!sum()||locked;
-  $("serve").hidden=locked;$("next").hidden=!locked;
-  $("next").textContent=served===5?"New shift":"Next order";
+  $("serve").hidden=locked;$("next").hidden=!locked||served===queue.length;
   drop.dataset.win=String(locked);
   $("menu").querySelectorAll("button").forEach(b=>b.disabled=locked);
   $("tray").replaceChildren();
@@ -132,7 +131,10 @@ function run(){
   feedback("What would you like to serve?");$("hint").textContent="Tap a dish on the table to remove one.";
   showTicket();render();if(play&&sound)listen();
  }
- function newShift(play){queue=queueFor($("level").value);index=0;served=0;revealed=true;voice=null;loadOrder(play);updateVoice();}
+ function newShift(play){
+  $("shift-complete").hidden=true;$("shift-play").hidden=false;
+  queue=queueFor($("level").value);index=0;served=0;revealed=true;voice=null;loadOrder(play);updateVoice();
+ }
  synth?.addEventListener?.("voiceschanged",updateVoice);
  $("listen").addEventListener("click",listen);
  $("show").addEventListener("click",()=>{revealed=!revealed;showTicket();});
@@ -144,16 +146,22 @@ function run(){
   if(locked||!sum())return;
   if(correct(q().items,tray)){
    locked=true;served++;bell();
-   feedback(served===5?"All five orders served. Great shift!":"Order served! 好叻呀！");
-   $("hint").textContent=served===5?"Start a new shift to get different orders.":"Your customer got exactly what they asked for.";
-   render();$("next").focus();
+   render();
+   if(served===queue.length){
+    $("shift-play").hidden=true;$("shift-complete").hidden=false;$("shift-title").focus();
+    return;
+   }
+   feedback("Order served! 好叻呀！");
+   $("hint").textContent="Your customer got exactly what they asked for.";
+   $("next").focus();
   }else{
    const expected=Object.values(q().items).reduce((a,b)=>a+b,0),count=sum();
    feedback(count<expected?"A little more dim sum, please.":count>expected?"That’s a little too much.":"Right total! Check which dishes you picked.");
    $("hint").textContent="Hear the order again or show the ticket for a hint.";
   }
  });
- $("next").addEventListener("click",()=>{if(!locked)return;if(served===5)newShift(true);else{index++;loadOrder(true);}$("listen").focus();});
+ $("next").addEventListener("click",()=>{if(!locked||served===queue.length)return;index++;loadOrder(true);$("listen").focus();});
+ $("play-again").addEventListener("click",()=>{newShift(true);$("listen").focus();});
  makeMenu();newShift(false);
 }
 if(typeof module!=="undefined")module.exports={dishes,orders,queueFor,sayOrder,correct,chooseVoice};
