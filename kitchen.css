@@ -47,3 +47,5 @@ select{padding:.36rem 1.7rem .36rem .62rem;appearance:none;background:#fffaf0 ur
 @media(max-width:730px){.counter{grid-template-columns:minmax(0,1fr)}.ticket{display:grid;grid-template-columns:1fr 1fr;gap:.32rem .7rem}.ticket-head{grid-column:1/-1}.order-text{padding:.28rem 0}.ticket-actions{align-content:center}.voice-note{grid-column:1/-1}.shelfhead p{font-size:.88rem}}
 @media(max-width:410px){.shell{padding:.68rem .55rem 1.3rem}.mast{padding:1.75rem .8rem .9rem;min-height:170px}.stamp{font-size:.74rem}.mascot{width:98px}.ticket{grid-template-columns:1fr}.controls label span{display:none}.dish small{font-size:.76rem}.score{margin-left:0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.shift-actions{margin-top:1.15rem;padding:.8rem .9rem 1rem;border-top:2px dashed #bd8770;background:#fff4db;border-radius:0 0 .85rem .85rem}.shift-actions #play-again{margin-top:.6rem}

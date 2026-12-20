@@ -43,7 +43,7 @@ function run(){
  let queue,index=0,served=0,tray={},locked=false,revealed=true,sound=true,backup=false,voice,player,ctx,gesture=null,ignoreClick=0;
  const deadline=Date.now()+4500;
  const stock="Tap Hear order to listen in Cantonese.";
- let timer;
+ let timer,tune;
  function updateVoice(){
   clearTimeout(timer);
   const native=voice||chooseVoice(synth), waiting=sound&&!backup&&!native&&synth&&window.SpeechSynthesisUtterance&&Date.now()<deadline;
@@ -52,7 +52,7 @@ function run(){
   backupButton.textContent=backup?"Use device voice":"Use backup audio";
   voiceNote.textContent=!sound?"Sound is off.":backup?"Using built-in Cantonese audio.":native?stock:waiting?"Getting the Cantonese voice ready…":"The iPad voice isn’t available here. You can use backup audio.";
  }
- function stop(){if(player){player.pause();player=null;}try{synth?.cancel();}catch{}}
+ function stop(){if(tune){tune.disconnect();tune=null;}if(player){player.pause();player=null;}try{synth?.cancel();}catch{}}
  function listen(){
   if(!sound){sound=true;syncSound();}
   stop();const row=q();if(!row)return;
@@ -62,10 +62,22 @@ function run(){
   const u=new SpeechSynthesisUtterance(sayOrder(row.items));u.voice=voice;u.lang=voice.lang;u.rate=.88;
   u.onerror=e=>{if(!["canceled","interrupted"].includes(e.error)){voice=null;backupButton.hidden=false;voiceNote.textContent="The device voice didn’t play. Try backup audio.";}};try{synth.speak(u);}catch{backupButton.hidden=false;}
  }
- function bell(){
-  if(!sound)return;stop();
-  try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume().catch(()=>{});const at=ctx.currentTime;
-   for(const [i,f] of [880,1320].entries()){const t=at+i*.085,o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.11,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.32);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.33);}
+ function cheer(last){
+  if(!sound)return;
+  stop();
+  try{
+   ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume().catch(()=>{});
+   const at=ctx.currentTime+.018, mix=ctx.createGain();mix.gain.value=.42;mix.connect(ctx.destination);tune=mix;
+   const melody=last?[[0,72],[.14,76],[.28,79],[.42,81],[.58,76,.35],[.58,79,.35],[.58,60,.4],[.58,84,.43]]:
+                    [[0,72],[.14,76],[.28,79],[.43,67,.26],[.43,84,.27]];
+   melody.forEach(([offset,n,d=.22],i)=>{
+    const t=at+offset,o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=n<72?"sine":"triangle";o.frequency.value=440*2**((n-69)/12);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(n<72?.1:.19,t+.018);
+    g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(mix);
+    if(i===melody.length-1)o.onended=()=>{if(tune===mix){tune=null;mix.disconnect();}};
+    o.start(t);o.stop(t+d+.02);
+   });
   }catch{}
  }
  function feedback(message){$("feedback").textContent=message;}
@@ -77,7 +89,8 @@ function run(){
  function render(){
   $("score").textContent=served+" / 5 served";$("tray-count").textContent=sum()+(sum()===1?" dish":" dishes");
   $("serve").disabled=!sum()||locked;$("clear").disabled=!sum()||locked;
-  $("serve").hidden=locked;$("next").hidden=!locked||served===queue.length;
+  const complete=served===queue.length;
+  $("after-serve").hidden=!locked;$("shift-next").hidden=!locked||complete;$("shift-complete").hidden=!complete;
   drop.dataset.win=String(locked);
   $("menu").querySelectorAll("button").forEach(b=>b.disabled=locked);
   $("tray").replaceChildren();
@@ -132,7 +145,6 @@ function run(){
   showTicket();render();if(play&&sound)listen();
  }
  function newShift(play){
-  $("shift-complete").hidden=true;$("shift-play").hidden=false;
   queue=queueFor($("level").value);index=0;served=0;revealed=true;voice=null;loadOrder(play);updateVoice();
  }
  synth?.addEventListener?.("voiceschanged",updateVoice);
@@ -145,15 +157,12 @@ function run(){
  $("serve").addEventListener("click",()=>{
   if(locked||!sum())return;
   if(correct(q().items,tray)){
-   locked=true;served++;bell();
-   render();
-   if(served===queue.length){
-    $("shift-play").hidden=true;$("shift-complete").hidden=false;$("shift-title").focus();
-    return;
-   }
-   feedback("Order served! 好叻呀！");
-   $("hint").textContent="Your customer got exactly what they asked for.";
-   $("next").focus();
+   locked=true;served++;
+   const complete=served===queue.length;
+   cheer(complete);render();
+   feedback(complete?"Shift complete!":"Order served! 好叻呀！");
+   $("hint").textContent=complete?"All five orders served.":"Your customer got exactly what they asked for.";
+   $(complete?"shift-title":"next").focus({preventScroll:true});
   }else{
    const expected=Object.values(q().items).reduce((a,b)=>a+b,0),count=sum();
    feedback(count<expected?"A little more dim sum, please.":count>expected?"That’s a little too much.":"Right total! Check which dishes you picked.");
