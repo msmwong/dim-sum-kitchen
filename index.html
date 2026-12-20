@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#b62939">
 <title>Dim Sum Kitchen · 點心小廚房</title>
 <meta name="description" content="Listen to a Cantonese order, count the dim sum, and fill your tray.">
-<link rel="stylesheet" href="./kitchen.css?v=4">
+<link rel="stylesheet" href="./kitchen.css?v=5">
 <script src="./kitchen.js?v=5" defer></script>
 </head>
 <body>
@@ -37,8 +37,12 @@
   <label for="level">Order size <span lang="yue-HK">難度</span></label>
   <select id="level"><option value="easy">Small · 1–2 kinds</option><option value="medium">Medium · 2 kinds</option><option value="hard">Big · 3 kinds</option></select>
   <button id="sound" type="button" class="btn pale" aria-pressed="true">Sound on</button>
-  <output id="score" class="score">0 / 5 served</output>
 </div>
+<nav class="shift-progress" aria-label="Shift progress">
+  <output id="score" class="score">0 / 5 served</output>
+  <button id="next" class="btn red" type="button" disabled>Next order →</button>
+  <button id="play-again" class="btn red" type="button" hidden>Play again</button>
+</nav>
 <div class="counter">
   <section class="ticket" aria-labelledby="order-title">
     <div class="ticket-head"><p class="kicker">ORDER TICKET / <span lang="yue-HK">落單紙</span></p><h2 id="order-title">Order <span id="order-number">01</span></h2></div>
@@ -82,16 +86,8 @@
     <div><p id="feedback" role="status" aria-live="polite" tabindex="-1">What would you like to serve?</p><p id="hint" class="hint">Tap a dish on the table to remove one.</p></div>
     <button id="clear" class="btn pale" type="button" disabled>Clear table</button>
   </div>
-  <div class="order-controls">
-    <div class="order-step">
-      <p class="kicker">SERVE</p>
-      <button id="serve" class="btn yellow" type="button" disabled>🔔 Serve order</button>
-    </div>
-    <div class="order-step continue-step">
-      <p class="kicker">CONTINUE</p>
-      <button id="next" class="btn red" type="button" disabled>Next order →</button>
-      <button id="play-again" class="btn red" type="button" hidden>Play again</button>
-    </div>
+  <div class="serve-step">
+    <button id="serve" class="btn yellow" type="button" disabled>🔔 Serve order</button>
   </div>
 </section>
 <p class="foot">No timer. Listen again whenever you like. <span lang="yue-HK">慢慢嚟，唔使急。</span></p>
