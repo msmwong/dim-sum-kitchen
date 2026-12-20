@@ -90,7 +90,7 @@ function run(){
   $("score").textContent=served+" / 5 served";$("tray-count").textContent=sum()+(sum()===1?" dish":" dishes");
   $("serve").disabled=!sum()||locked;$("clear").disabled=!sum()||locked;
   const complete=served===queue.length;
-  $("after-serve").hidden=!locked;$("shift-next").hidden=!locked||complete;$("shift-complete").hidden=!complete;
+  $("next").disabled=!locked;$("next").hidden=complete;$("play-again").hidden=!complete;
   drop.dataset.win=String(locked);
   $("menu").querySelectorAll("button").forEach(b=>b.disabled=locked);
   $("tray").replaceChildren();
@@ -154,7 +154,7 @@ function run(){
  backupButton.addEventListener("click",()=>{backup=!backup;voice=null;updateVoice();if(backup)listen();});
  $("clear").addEventListener("click",()=>{tray={};feedback("Table cleared. Try the order again.");render();$("menu").querySelector("button")?.focus();});
  $("level").addEventListener("change",()=>newShift(true));
- $("serve").addEventListener("click",()=>{
+ function serveOrder(moveFocus){
   if(locked||!sum())return;
   if(correct(q().items,tray)){
    locked=true;served++;
@@ -162,12 +162,30 @@ function run(){
    cheer(complete);render();
    feedback(complete?"Shift complete!":"Order served! 好叻呀！");
    $("hint").textContent=complete?"All five orders served.":"Your customer got exactly what they asked for.";
-   $(complete?"shift-title":"next").focus({preventScroll:true});
+   if(moveFocus)$(complete?"feedback":"next").focus({preventScroll:true});
   }else{
    const expected=Object.values(q().items).reduce((a,b)=>a+b,0),count=sum();
    feedback(count<expected?"A little more dim sum, please.":count>expected?"That’s a little too much.":"Right total! Check which dishes you picked.");
    $("hint").textContent="Hear the order again or show the ticket for a hint.";
   }
+ }
+ // Handle a completed tap directly; keep click for mouse, keyboard and assistive tech.
+ const serveButton=$("serve");
+ let serveTouch=null,lastServeTouch=-Infinity;
+ serveButton.addEventListener("pointerdown",e=>{
+  if(e.pointerType==="touch"&&e.isPrimary&&!serveButton.disabled)serveTouch={id:e.pointerId,x:e.clientX,y:e.clientY};
+ });
+ serveButton.addEventListener("pointercancel",e=>{if(serveTouch?.id===e.pointerId)serveTouch=null;});
+ serveButton.addEventListener("pointerup",e=>{
+  if(serveTouch?.id!==e.pointerId)return;
+  const tap=serveTouch;serveTouch=null;
+  const r=serveButton.getBoundingClientRect();
+  if(Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>12||e.clientX<r.left-4||e.clientX>r.right+4||e.clientY<r.top-4||e.clientY>r.bottom+4)return;
+  lastServeTouch=Date.now();serveOrder(false);
+ });
+ serveButton.addEventListener("click",e=>{
+  if(e.detail>0&&e.pointerType!=="mouse"&&Date.now()-lastServeTouch<600)return;
+  serveOrder(e.detail===0);
  });
  $("next").addEventListener("click",()=>{if(!locked||served===queue.length)return;index++;loadOrder(true);$("listen").focus();});
  $("play-again").addEventListener("click",()=>{newShift(true);$("listen").focus();});

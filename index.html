@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#b62939">
 <title>Dim Sum Kitchen · 點心小廚房</title>
 <meta name="description" content="Listen to a Cantonese order, count the dim sum, and fill your tray.">
-<link rel="stylesheet" href="./kitchen.css?v=3">
-<script src="./kitchen.js?v=4" defer></script>
+<link rel="stylesheet" href="./kitchen.css?v=4">
+<script src="./kitchen.js?v=5" defer></script>
 </head>
 <body>
 <main class="shell">
@@ -79,23 +79,20 @@
     <div class="table-legs" aria-hidden="true"><i></i><i></i></div>
   </div>
   <div class="tray-actions">
-    <div><p id="feedback" role="status" aria-live="polite">What would you like to serve?</p><p id="hint" class="hint">Tap a dish on the table to remove one.</p></div>
-    <div class="buttons">
-      <button id="clear" class="btn pale" type="button" disabled>Clear table</button>
+    <div><p id="feedback" role="status" aria-live="polite" tabindex="-1">What would you like to serve?</p><p id="hint" class="hint">Tap a dish on the table to remove one.</p></div>
+    <button id="clear" class="btn pale" type="button" disabled>Clear table</button>
+  </div>
+  <div class="order-controls">
+    <div class="order-step">
+      <p class="kicker">SERVE</p>
       <button id="serve" class="btn yellow" type="button" disabled>🔔 Serve order</button>
+    </div>
+    <div class="order-step continue-step">
+      <p class="kicker">CONTINUE</p>
+      <button id="next" class="btn red" type="button" disabled>Next order →</button>
+      <button id="play-again" class="btn red" type="button" hidden>Play again</button>
     </div>
   </div>
 </section>
-<div id="after-serve" class="shift-actions" hidden>
-  <section id="shift-next" aria-label="Continue your shift" hidden>
-    <button id="next" class="btn red" type="button">Next order →</button>
-  </section>
-  <section id="shift-complete" aria-labelledby="shift-title" hidden>
-    <p class="kicker" lang="yue-HK">好叻呀！</p>
-    <h2 id="shift-title" tabindex="-1">Shift complete!</h2>
-    <p>All five orders served. Great work!</p>
-    <button id="play-again" class="btn red" type="button">Play again</button>
-  </section>
-</div>
 <p class="foot">No timer. Listen again whenever you like. <span lang="yue-HK">慢慢嚟，唔使急。</span></p>
 </main></body></html>
