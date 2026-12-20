@@ -67,7 +67,7 @@ function run(){
   stop();
   try{
    ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume().catch(()=>{});
-   const at=ctx.currentTime+.018, mix=ctx.createGain();mix.gain.value=.42;mix.connect(ctx.destination);tune=mix;
+   const at=ctx.currentTime+.018, mix=ctx.createGain();mix.gain.value=.84;mix.connect(ctx.destination);tune=mix;
    const melody=last?[[0,72],[.14,76],[.28,79],[.42,81],[.58,76,.35],[.58,79,.35],[.58,60,.4],[.58,84,.43]]:
                     [[0,72],[.14,76],[.28,79],[.43,67,.26],[.43,84,.27]];
    melody.forEach(([offset,n,d=.22],i)=>{
